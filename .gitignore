@@ -1,0 +1,42 @@
+# Secrets / local tooling
+secrets.yaml
+.claude/
+.venv/
+.esphome/
+
+# PlatformIO / ESP-IDF build output
+firmware/.pio/
+firmware/build/
+firmware/managed_components/
+firmware/sdkconfig
+firmware/sdkconfig.*
+!firmware/sdkconfig.defaults
+firmware/dependencies.lock.bak
+
+# KiCad
+hardware/**/*-backups/
+hardware/**/_autosave-*
+hardware/**/*.lck
+hardware/**/fp-info-cache
+hardware/**/*.kicad_prl
+hardware/**/gerbers/
+hardware/**/*_drc_violations.json
+
+# FreeCAD
+*.FCBak
+*.FCStd1
+
+
+# OS / editors
+Thumbs.db
+.DS_Store
+.vscode/
+!firmware/.vscode/
+firmware/.vscode/*
+!firmware/.vscode/extensions.json
+
+# Third-party models: download them yourself (see README), never commit them
+hardware/vendor/
+hardware/**/*.zip
+*.FCStd
+__pycache__/

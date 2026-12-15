@@ -1,0 +1,12 @@
+{
+  "folders": [
+    { "name": "firmware", "path": "firmware" },
+    { "name": "CO2-Sensor (repo)", "path": "." }
+  ],
+  "settings": {
+    "files.exclude": {
+      "firmware/.pio": true,
+      "firmware/managed_components": true
+    }
+  }
+}

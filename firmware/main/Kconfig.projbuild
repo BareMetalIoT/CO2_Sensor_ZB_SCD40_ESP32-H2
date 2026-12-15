@@ -1,0 +1,156 @@
+menu "CO2 Sensor Configuration"
+
+    config CO2_I2C_SDA_GPIO
+        int "SCD4x I2C SDA GPIO"
+        range 0 27
+        default 12
+        help
+            GPIO12 is the ESP32-H2 Arduino-core default SDA and is broken out
+            on the SuperMini (not a strapping pin).
+
+    config CO2_I2C_SCL_GPIO
+        int "SCD4x I2C SCL GPIO"
+        range 0 27
+        default 11
+        help
+            GPIO11 sits on the SuperMini's right edge header next to GPIO12,
+            3V3 and GND, and is not a strapping pin. The Arduino-core default
+            SCL (GPIO22) is only an inner pad on the SuperMini.
+
+    config CO2_I2C_FREQ_HZ
+        int "I2C bus frequency (Hz)"
+        range 10000 400000
+        default 100000
+
+    config CO2_POLL_INTERVAL_S
+        int "Sensor poll interval (s)"
+        range 5 600
+        default 10
+        help
+            The SCD4x produces a new sample every 5 s in periodic mode.
+            The firmware polls get_data_ready_status at this interval.
+
+    config CO2_TEMP_OFFSET_CENTI_C
+        int "Temperature offset (0.01 degC, written to the SCD4x at boot)"
+        range 0 2000
+        default 1060
+        help
+            Self-heating compensation. Sensirion default is 4.0 degC.
+            10.6 degC = 4.0 + 6.6 measured against a Shelly BLU H&T on the
+            open SCD40-behind-SuperMini stack (2026-11-15). Re-tune once the
+            sensor sits in its final enclosure.
+
+    config CO2_RESET_BUTTON_GPIO
+        int "Factory-reset button GPIO (active low)"
+        range 0 27
+        default 9
+        help
+            BOOT button on the SuperMini. Holding it during power-up enters
+            the ROM download mode instead, so press it only while running.
+
+    config CO2_RESET_HOLD_S
+        int "Hold time for factory reset (s)"
+        range 2 30
+        default 5
+        help
+            Holding the button this long leaves the Zigbee network, clears
+            all Zigbee data and restarts; the device then searches for a
+            network again (pairing mode).
+
+    config CO2_STATUS_LED_GPIO
+        int "Status LED GPIO (-1 = none)"
+        range -1 27
+        default 13
+        help
+            Blue user LED on the SuperMini. It blinks while the reset runs.
+
+    config CO2_RGB_LED_GPIO
+        int "WS2812 RGB LED GPIO (-1 = off)"
+        range -1 27
+        default 8
+        help
+            On-board WS2812 of the SuperMini. It blips the CO2 level:
+            green, yellow or red.
+
+    config CO2_RGB_LED_USE_SPI
+        bool "Drive the WS2812 via SPI2 (MOSI) instead of RMT"
+        default y
+        help
+            With the RMT backend the LED task stalled on this board (both
+            LEDs stayed dark, 2026-11-15), so SPI is the default.
+
+    config CO2_LED_TEST
+        bool "LED test mode (toggle every 5 s instead of CO2 blips)"
+        default n
+        help
+            Hardware check. The RGB LED toggles every 5 s, cycling red, green,
+            blue and white when it is on. The blue user LED toggles with it
+            as a reference. Every step is logged.
+
+    config CO2_LED_GOOD_MAX_PPM
+        int "CO2 green up to (ppm)"
+        range 400 5000
+        default 1000
+
+    config CO2_LED_WARN_MAX_PPM
+        int "CO2 yellow up to (ppm), red above"
+        range 400 5000
+        default 1400
+
+    config CO2_LED_INTERVAL_S
+        int "CO2 LED blip interval (s)"
+        range 5 600
+        default 30
+
+    config CO2_LED_BLIP_MS
+        int "CO2 LED blip length (ms)"
+        range 10 2000
+        default 100
+
+    config CO2_LED_BRIGHTNESS
+        int "CO2 LED brightness (1..255)"
+        range 1 255
+        default 40
+
+    config CO2_USJ_DIAG
+        bool "USB-Serial/JTAG diagnostic task"
+        default n
+        help
+            Every 2 s, writes "USJ alive <n> connected=<0|1>" directly with
+            usb_serial_jtag_write_bytes() (bypassing ESP_LOG/VFS) and echoes
+            received bytes. The blue user LED shows
+            usb_serial_jtag_is_connected() (host SOFs seen).
+
+    config CO2_ZB_SCAN_DIAG
+        bool "Diagnostic: log a beacon scan after failed network steering"
+        default n
+        help
+            After the 1st, 6th, 11th ... failed steering attempt, run an
+            active scan and log every beacon heard (PAN, channel, RSSI, LQI,
+            permit-join). Use it when pairing fails.
+
+    config CO2_DIAG_NO_ZIGBEE
+        bool "Diagnostic: do not start Zigbee (radio/PHY stay off)"
+        default n
+        help
+            For isolating USB console problems. The sensor, LEDs and button
+            run, nothing is reported to Home Assistant.
+
+    config CO2_ZB_TX_POWER_DBM
+        int "802.15.4 TX power (dBm)"
+        range -24 20
+        default 20
+        help
+            ESP32-H2 maximum is +20 dBm. The actual value is logged at boot.
+
+    config CO2_ZB_PRIMARY_CHANNEL_MASK
+        hex "Zigbee primary channel mask"
+        default 0x07FFF800
+        help
+            Bitmask of 802.15.4 channels (bit 11..26). Default: all channels.
+
+    config CO2_ZB_SECONDARY_CHANNEL_MASK
+        hex "Zigbee secondary channel mask"
+        default 0x07FFF800
+
+endmenu
